@@ -2,6 +2,62 @@
 {% load l10n %}
 {% block content %}
 
+<style>
+    /* Combo pesquisável: selecionar da lista ou digitar para filtrar/cadastrar */
+    .combo-list {
+        position: absolute;
+        top: calc(100% + 6px);
+        left: 0;
+        right: 0;
+        z-index: 1000;
+        max-height: 260px;
+        overflow-y: auto;
+        margin: 0;
+        padding: 6px;
+        list-style: none;
+        background: #fff;
+        border: 1.5px solid var(--border-color);
+        border-radius: 12px;
+        box-shadow: 0 14px 30px rgba(0, 0, 0, 0.12);
+    }
+    .combo-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 10px 14px;
+        border-radius: 8px;
+        font-size: 14px;
+        color: var(--text-main);
+        cursor: pointer;
+    }
+    .combo-item.is-active { background: #f1f5f9; }
+    .combo-item.is-selected { font-weight: 700; color: var(--primary-brown); }
+    .combo-item-create { color: var(--secondary-green); font-weight: 700; }
+    .combo-item-check { font-size: 12px; color: var(--secondary-green); }
+    .combo-empty { padding: 10px 14px; font-size: 13px; color: #94a3b8; }
+    .combo-clear {
+        position: absolute;
+        right: 14px;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 26px;
+        height: 26px;
+        border: none;
+        border-radius: 50%;
+        background: transparent;
+        color: #94a3b8;
+        font-size: 15px;
+        line-height: 1;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .combo-clear:hover { background: #f1f5f9; color: var(--danger-red); }
+    .combo-input { padding-right: 46px !important; }
+</style>
+
 <div class="row mb-4">
     <div class="col-12">
         <h4 style="font-weight: 800; color: var(--primary-brown); text-transform: uppercase; letter-spacing: 1px;">
@@ -22,21 +78,24 @@
         <div class="row">
             <div class="col-md-8">
                 <div class="input-group-custom">
-                    <label class="form-label">Propriedade</label>
+                    <label class="form-label" for="combo-propriedade">Propriedade</label>
                     <div class="input-with-icon">
                         <i class="fas fa-home"></i>
-                        <select name="propriedade" id="select-propriedade" class="custom-input dynamic-select" required>
-                            <option value="">Selecione a Propriedade</option>
-                            {% for p in propriedades %}
-                            <option value="{{ p.id|unlocalize }}">{{ p.nome }}</option>
-                            {% endfor %}
-                            <option value="new" style="color: var(--secondary-green); font-weight: bold;">+ Cadastrar Nova Propriedade</option>
-                        </select>
+                        <input type="text" id="combo-propriedade" class="custom-input combo-input" data-combo="select-propriedade" autocomplete="off" placeholder="Selecione ou digite para pesquisar..." role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="combo-list-propriedade" required>
+                        <button type="button" class="combo-clear d-none" data-combo-clear="select-propriedade" aria-label="Limpar seleção" tabindex="-1">&times;</button>
+                        <ul class="combo-list d-none" id="combo-list-propriedade" role="listbox"></ul>
                     </div>
                     <button type="button" class="btn-quick-add" data-toggle="modal" data-target="#modalGerenciarPropriedades">
                         <i class="fas fa-cog"></i> Gerenciar
                     </button>
                     <input type="text" name="nova_propriedade" class="custom-input mt-2 d-none" placeholder="Digite o nome da nova propriedade">
+                    <select name="propriedade" id="select-propriedade" class="dynamic-select combo-managed d-none" tabindex="-1" aria-hidden="true">
+                        <option value="">Selecione a Propriedade</option>
+                        {% for p in propriedades %}
+                        <option value="{{ p.id|unlocalize }}">{{ p.nome }}</option>
+                        {% endfor %}
+                        <option value="new">+ Cadastrar Nova Propriedade</option>
+                    </select>
                 </div>
             </div>
             <div class="col-md-4">
@@ -53,40 +112,46 @@
         <div class="row">
             <div class="col-md-6">
                 <div class="input-group-custom">
-                    <label class="form-label">Categoria</label>
+                    <label class="form-label" for="combo-categoria">Categoria</label>
                     <div class="input-with-icon">
                         <i class="fas fa-folder-open"></i>
-                        <select name="categoria" id="select-categoria" class="custom-input dynamic-select" required>
-                            <option value="">Selecione a Categoria</option>
-                            {% for c in categorias %}
-                            <option value="{{ c.id|unlocalize }}">{{ c.nome }}</option>
-                            {% endfor %}
-                            <option value="new" style="color: var(--secondary-green); font-weight: bold;">+ Cadastrar Nova Categoria</option>
-                        </select>
+                        <input type="text" id="combo-categoria" class="custom-input combo-input" data-combo="select-categoria" autocomplete="off" placeholder="Selecione ou digite para pesquisar..." role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="combo-list-categoria" required>
+                        <button type="button" class="combo-clear d-none" data-combo-clear="select-categoria" aria-label="Limpar seleção" tabindex="-1">&times;</button>
+                        <ul class="combo-list d-none" id="combo-list-categoria" role="listbox"></ul>
                     </div>
                     <button type="button" class="btn-quick-add" data-toggle="modal" data-target="#modalGerenciarCategorias">
                         <i class="fas fa-cog"></i> Gerenciar
                     </button>
                     <input type="text" name="nova_categoria" class="custom-input mt-2 d-none" placeholder="Digite a nova categoria">
+                    <select name="categoria" id="select-categoria" class="dynamic-select combo-managed d-none" tabindex="-1" aria-hidden="true">
+                        <option value="">Selecione a Categoria</option>
+                        {% for c in categorias %}
+                        <option value="{{ c.id|unlocalize }}">{{ c.nome }}</option>
+                        {% endfor %}
+                        <option value="new">+ Cadastrar Nova Categoria</option>
+                    </select>
                 </div>
             </div>
             <div class="col-md-6">
                 <div class="input-group-custom">
-                    <label class="form-label">Subcategoria</label>
+                    <label class="form-label" for="combo-subcategoria">Subcategoria</label>
                     <div class="input-with-icon">
                         <i class="fas fa-list-ul"></i>
-                        <select name="subcategoria" id="select-subcategoria" class="custom-input dynamic-select" required>
-                            <option value="">Selecione a Subcategoria</option>
-                            {% for s in subcategorias %}
-                            <option value="{{ s.id|unlocalize }}">{{ s.nome }}</option>
-                            {% endfor %}
-                            <option value="new" style="color: var(--secondary-green); font-weight: bold;">+ Cadastrar Nova Subcategoria</option>
-                        </select>
+                        <input type="text" id="combo-subcategoria" class="custom-input combo-input" data-combo="select-subcategoria" autocomplete="off" placeholder="Selecione ou digite para pesquisar..." role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="combo-list-subcategoria" required>
+                        <button type="button" class="combo-clear d-none" data-combo-clear="select-subcategoria" aria-label="Limpar seleção" tabindex="-1">&times;</button>
+                        <ul class="combo-list d-none" id="combo-list-subcategoria" role="listbox"></ul>
                     </div>
                     <button type="button" class="btn-quick-add" data-toggle="modal" data-target="#modalGerenciarSubcategorias">
                         <i class="fas fa-cog"></i> Gerenciar
                     </button>
                     <input type="text" name="nova_subcategoria" class="custom-input mt-2 d-none" placeholder="Digite a nova subcategoria">
+                    <select name="subcategoria" id="select-subcategoria" class="dynamic-select combo-managed d-none" tabindex="-1" aria-hidden="true">
+                        <option value="">Selecione a Subcategoria</option>
+                        {% for s in subcategorias %}
+                        <option value="{{ s.id|unlocalize }}">{{ s.nome }}</option>
+                        {% endfor %}
+                        <option value="new">+ Cadastrar Nova Subcategoria</option>
+                    </select>
                 </div>
             </div>
         </div>
@@ -245,14 +310,280 @@
 
 {% block scripts %}
 <script>
+    // Combobox pesquisável: select nativo (enviado no POST) + campo de texto com busca.
+    // O valor especial "new" continua usando os campos nova_propriedade / nova_categoria / nova_subcategoria.
+    (function () {
+        function normalizeText(str) {
+            return (str || '').toString().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+                .toLowerCase().replace(/\s+/g, ' ').trim();
+        }
+
+        function escapeHtml(str) {
+            return (str || '').toString()
+                .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        }
+
+        function initCombo(selectId) {
+            var select = document.getElementById(selectId);
+            if (!select) { return null; }
+            var input = document.querySelector('[data-combo="' + selectId + '"]');
+            var list = document.getElementById(selectId.replace('select-', 'combo-list-'));
+            var clearBtn = document.querySelector('[data-combo-clear="' + selectId + '"]');
+            var group = select.closest('.input-group-custom');
+            var newInput = group.querySelector('input[name^="nova_"]');
+            var items = [];
+            var activeIndex = -1;
+            var selectedLabel = '';
+
+            function getOptions() {
+                return Array.prototype.slice.call(select.options)
+                    .filter(function (o) { return o.value !== '' && o.value !== 'new'; })
+                    .map(function (o) { return { value: o.value, label: o.textContent.trim() }; });
+            }
+
+            function updateClear() {
+                if (!clearBtn) { return; }
+                clearBtn.classList.toggle('d-none', input.value.trim() === '');
+            }
+
+            function highlight() {
+                var nodes = list.querySelectorAll('.combo-item');
+                Array.prototype.forEach.call(nodes, function (node, i) {
+                    node.classList.toggle('is-active', i === activeIndex);
+                });
+                var active = list.querySelector('.combo-item.is-active');
+                if (active && active.scrollIntoView) { active.scrollIntoView({ block: 'nearest' }); }
+            }
+
+            function renderList() {
+                var typed = normalizeText(input.value);
+                // Ao abrir com a seleção atual, mostra a lista completa em vez de filtrar pelo próprio nome.
+                if (typed && selectedLabel && typed === normalizeText(selectedLabel)) { typed = ''; }
+                var options = getOptions();
+                var filtered = typed
+                    ? options.filter(function (o) { return normalizeText(o.label).indexOf(typed) !== -1; })
+                    : options;
+                var exact = typed ? options.filter(function (o) { return normalizeText(o.label) === typed; })[0] : null;
+
+                items = filtered.map(function (o) {
+                    return { type: 'option', value: o.value, label: o.label, selected: String(o.value) === String(select.value) };
+                });
+                if (typed && !exact) {
+                    items.push({ type: 'create', label: input.value.trim() });
+                }
+                if (!items.length) {
+                    list.innerHTML = '<li class="combo-empty">Nenhuma opção cadastrada. Digite para cadastrar.</li>';
+                    activeIndex = -1;
+                    return;
+                }
+                list.innerHTML = items.map(function (item, idx) {
+                    if (item.type === 'create') {
+                        return '<li class="combo-item combo-item-create" role="option" data-index="' + idx + '">' +
+                            '<span>+ Cadastrar &quot;' + escapeHtml(item.label) + '&quot;</span></li>';
+                    }
+                    return '<li class="combo-item' + (item.selected ? ' is-selected' : '') +
+                        (idx === activeIndex ? ' is-active' : '') + '" role="option" data-index="' + idx + '">' +
+                        '<span>' + escapeHtml(item.label) + '</span>' +
+                        (item.selected ? '<span class="combo-item-check">&#10003;</span>' : '') + '</li>';
+                }).join('');
+                if (activeIndex >= items.length) { activeIndex = items.length - 1; }
+            }
+
+            function openList() {
+                list.classList.remove('d-none');
+                input.setAttribute('aria-expanded', 'true');
+                renderList();
+            }
+
+            function closeList() {
+                list.classList.add('d-none');
+                input.setAttribute('aria-expanded', 'false');
+                activeIndex = -1;
+            }
+
+            function syncSelect(value) {
+                select.value = value;
+                if (window.jQuery) { jQuery(select).trigger('change'); } else { select.dispatchEvent(new Event('change', { bubbles: true })); }
+            }
+
+            function choose(index) {
+                var item = items[index];
+                if (!item) { return; }
+                if (item.type === 'create') {
+                    var nome = item.label;
+                    newInput.value = nome;
+                    syncSelect('new');
+                    input.value = nome;
+                } else {
+                    syncSelect(item.value);
+                    input.value = item.label;
+                }
+                selectedLabel = input.value;
+                input.setCustomValidity('');
+                updateClear();
+                closeList();
+            }
+
+            function commitOrRevert() {
+                var typed = normalizeText(input.value);
+                if (!typed) {
+                    syncSelect('');
+                    selectedLabel = '';
+                    input.value = '';
+                    updateClear();
+                    return;
+                }
+                if (select.value && select.value !== 'new' && normalizeText(selectedLabel) === typed) {
+                    input.value = selectedLabel;
+                    return;
+                }
+                var exact = getOptions().filter(function (o) { return normalizeText(o.label) === typed; })[0];
+                if (exact) {
+                    syncSelect(exact.value);
+                    selectedLabel = exact.label;
+                    input.value = exact.label;
+                    updateClear();
+                    return;
+                }
+                // Texto sem correspondência: volta para a seleção anterior (para cadastrar, escolha "+ Cadastrar ..." na lista).
+                if (select.value === 'new') {
+                    input.value = selectedLabel;
+                } else if (select.value) {
+                    input.value = selectedLabel;
+                } else {
+                    input.value = '';
+                    selectedLabel = '';
+                }
+                updateClear();
+            }
+
+            input.addEventListener('focus', function () {
+                if (!select.value) { input.value = ''; newInput.value = ''; }
+                openList();
+            });
+
+            input.addEventListener('input', function () {
+                input.setCustomValidity('');
+                activeIndex = -1;
+                openList();
+            });
+
+            input.addEventListener('keydown', function (e) {
+                if (e.key === 'ArrowDown') {
+                    e.preventDefault();
+                    if (list.classList.contains('d-none')) { openList(); }
+                    if (items.length) { activeIndex = (activeIndex + 1) % items.length; highlight(); }
+                } else if (e.key === 'ArrowUp') {
+                    e.preventDefault();
+                    if (items.length) { activeIndex = activeIndex <= 0 ? items.length - 1 : activeIndex - 1; highlight(); }
+                } else if (e.key === 'Enter') {
+                    if (!list.classList.contains('d-none')) {
+                        e.preventDefault();
+                        if (activeIndex >= 0) {
+                            choose(activeIndex);
+                        } else {
+                            var typed = normalizeText(input.value);
+                            var exactIdx = -1;
+                            var firstOptionIdx = -1;
+                            var createIdx = -1;
+                            for (var i = 0; i < items.length; i++) {
+                                if (items[i].type === 'option' && firstOptionIdx < 0) { firstOptionIdx = i; }
+                                if (items[i].type === 'option' && normalizeText(items[i].label) === typed) { exactIdx = i; }
+                                if (items[i].type === 'create') { createIdx = i; }
+                            }
+                            // Enter escolhe: item destacado > nome exato > primeira opção filtrada > cadastrar novo.
+                            if (exactIdx >= 0) { choose(exactIdx); }
+                            else if (firstOptionIdx >= 0) { choose(firstOptionIdx); }
+                            else if (createIdx >= 0) { choose(createIdx); }
+                        }
+                    }
+                } else if (e.key === 'Escape') {
+                    closeList();
+                } else if (e.key === 'Tab') {
+                    closeList();
+                }
+            });
+
+            input.addEventListener('blur', function () {
+                closeList();
+                commitOrRevert();
+            });
+
+            list.addEventListener('pointerdown', function (e) { e.preventDefault(); });
+
+            list.addEventListener('click', function (e) {
+                var li = e.target.closest ? e.target.closest('.combo-item') : null;
+                if (!li) { return; }
+                choose(parseInt(li.getAttribute('data-index'), 10));
+            });
+
+            if (clearBtn) {
+                clearBtn.addEventListener('click', function () {
+                    syncSelect('');
+                    selectedLabel = '';
+                    input.value = '';
+                    newInput.value = '';
+                    input.setCustomValidity('');
+                    updateClear();
+                    input.focus();
+                });
+            }
+
+            function validate() {
+                if (!select.value) {
+                    input.setCustomValidity('Selecione uma opção da lista ou digite para cadastrar uma nova.');
+                    input.reportValidity();
+                    input.focus();
+                    return false;
+                }
+                input.setCustomValidity('');
+                if (select.value === 'new') {
+                    if (!newInput.value.trim()) {
+                        newInput.setCustomValidity('Digite o nome do novo registro.');
+                        newInput.reportValidity();
+                        newInput.focus();
+                        return false;
+                    }
+                    newInput.setCustomValidity('');
+                }
+                return true;
+            }
+
+            updateClear();
+            return { validate: validate, input: input };
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            var combos = ['select-propriedade', 'select-categoria', 'select-subcategoria']
+                .map(initCombo)
+                .filter(function (c) { return c; });
+
+            var form = document.getElementById('form-cadastro');
+            if (form) {
+                form.addEventListener('submit', function (e) {
+                    var valid = true;
+                    combos.forEach(function (c) { if (!c.validate()) { valid = false; } });
+                    if (!valid) { e.preventDefault(); }
+                });
+            }
+        });
+    })();
+</script>
+
+<script>
     $(document).ready(function() {
 
         $('.dynamic-select').change(function() {
-            var input = $(this).closest('.input-group-custom').find('input[type="text"]');
-            if ($(this).val() === 'new') {
-                input.removeClass('d-none').attr('required', true).focus();
+            var $select = $(this);
+            var $newInput = $select.closest('.input-group-custom').find('input[name^="nova_"], input[name^="novo_"]');
+            if ($select.val() === 'new') {
+                $newInput.removeClass('d-none').attr('required', true);
+                if (!$select.hasClass('combo-managed')) {
+                    $newInput.focus();
+                }
             } else {
-                input.addClass('d-none').removeAttr('required');
+                $newInput.addClass('d-none').removeAttr('required').val('');
             }
         });
 
