@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+{% load static %}<!DOCTYPE html>
 <html lang="pt-br">
 <head>
     <meta charset="UTF-8">
@@ -497,6 +497,44 @@
             opacity: 0;
             animation: fadeIn 0.8s ease-out 1.5s forwards;
         }
+
+        /* ===== TEMA ANO NOVO 2027 (fundo festivo, paleta do sistema mantida) ===== */
+        body {
+            background-color: var(--bg-light);
+            background-image: url("{% static 'financeiro/ano-novo-2027.jpg' %}?v=2027");
+            background-size: cover;
+            background-position: center center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+        }
+        body .main-container {
+            background-color: rgba(255, 255, 255, 0.94);
+            -webkit-backdrop-filter: blur(4px);
+            backdrop-filter: blur(4px);
+        }
+        @media (max-width: 768px) {
+            body { background-attachment: scroll; }
+            body .main-container { background-color: rgba(255, 255, 255, 0.96); }
+        }
+        .ano-novo-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            margin-top: 10px;
+            padding: 4px 14px;
+            border-radius: 999px;
+            background: linear-gradient(135deg, #fdf1cf 0%, #f2d88f 45%, #e3b34c 100%);
+            border: 1px solid rgba(93, 64, 55, 0.18);
+            color: #5d4037;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 2.5px;
+            text-transform: uppercase;
+            box-shadow: 0 4px 12px rgba(227, 179, 76, 0.35);
+            line-height: 1.6;
+            width: fit-content;
+        }
+        .ano-novo-badge i { font-size: 10px; color: #a9761a; }
     </style>
 
 </head>
@@ -522,6 +560,7 @@
                     <h1>FAZENDA360</h1>
                     <div style="font-size: 10px; color: #94a3b8; font-weight: bold; letter-spacing: 2px;">SISTEMA ATUALIZADO v2.1</div>
                     <div style="height: 4px; background: linear-gradient(90deg, var(--primary-brown) 0%, transparent 100%); width: 100%; border-radius: 2px; margin-top: 5px;"></div>
+                    <div class="ano-novo-badge"><i class="fas fa-star"></i>Feliz 2027</div>
                 </div>
             </a>
             

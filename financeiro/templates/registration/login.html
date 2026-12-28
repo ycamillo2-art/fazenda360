@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load static %}
 
 {% block content %}
 <div class="login-page d-flex justify-content-center align-items-center">
@@ -9,6 +10,7 @@
             </div>
             <h2 class="brand-name">FAZENDA<span>360</span></h2>
             <p class="brand-subtitle">Gestão Financeira Inteligente</p>
+            <div class="ano-novo-badge" style="margin-top: 14px;"><i class="fas fa-star"></i>Feliz 2027</div>
         </div>
         
         <form method="post" class="login-form">
@@ -85,7 +87,7 @@
         min-height: 100vh;
         width: 100%;
         padding: 20px;
-        background: url('https://sc01.alicdn.com/kf/A50dab64c2acd4195a772f129afc8e83cn.png') center/cover no-repeat;
+        background: url('{% static "financeiro/ano-novo-2027.jpg" %}?v=2027') center/cover no-repeat;
         position: relative;
     }
 
@@ -93,8 +95,7 @@
         content: '';
         position: absolute;
         top: 0; left: 0; right: 0; bottom: 0;
-        background: rgba(255, 255, 255, 0.85);
-        backdrop-filter: blur(8px);
+        background: rgba(255, 255, 255, 0.18);
     }
 
     .login-card {
