@@ -10,7 +10,7 @@
             </div>
             <h2 class="brand-name">FAZENDA<span>360</span></h2>
             <p class="brand-subtitle">Gestão Financeira Inteligente</p>
-            <div class="ano-novo-badge" style="margin-top: 14px;"><i class="fas fa-star"></i>Feliz 2027</div>
+            {% if hoje_ymd < "20270103" %}<div class="ano-novo-badge" style="margin-top: 14px;"><i class="fas fa-star"></i>Feliz 2027</div>{% endif %}
         </div>
         
         <form method="post" class="login-form">
@@ -83,11 +83,16 @@
         display: none !important;
     }
 
+    /* Tema Ano Novo ativo somente até 03/01/2027 (mesma regra do base.html). */
     .login-page {
         min-height: 100vh;
         width: 100%;
         padding: 20px;
+        {% if hoje_ymd < "20270103" %}
         background: url('{% static "financeiro/ano-novo-2027.jpg" %}?v=2027') center/cover no-repeat;
+        {% else %}
+        background: url('https://sc01.alicdn.com/kf/A50dab64c2acd4195a772f129afc8e83cn.png') center/cover no-repeat;
+        {% endif %}
         position: relative;
     }
 
@@ -95,7 +100,12 @@
         content: '';
         position: absolute;
         top: 0; left: 0; right: 0; bottom: 0;
+        {% if hoje_ymd < "20270103" %}
         background: rgba(255, 255, 255, 0.18);
+        {% else %}
+        background: rgba(255, 255, 255, 0.85);
+        backdrop-filter: blur(8px);
+        {% endif %}
     }
 
     .login-card {
